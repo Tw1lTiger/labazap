@@ -1,0 +1,249 @@
+<!doctype html>
+<!--
+  secure-beautiful-github-pages.html
+  Single-file, responsive, aesthetically pleasing and security-minded static site
+  — ready to upload as index.html to GitHub Pages (username.github.io).
+
+  Что сделано:
+  - Content Security Policy via <meta> (works in modern browsers) — минимизирует XSS из внешних источников
+  - Никаких внешних скриптов/шрифтов — чтобы не ломать CSP
+  - Минималистичная, адаптивная верстка с CSS переменными и сеткой
+  - Пример формы с валидацией и безопасной обработкой (escaping) — демонстрация безопасного фронтенда
+  - Комментарии и рекомендации по заголовкам безопасности, которые вы можете добавить на сервере/в CI
+-->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Appostol — безопасный демо-сайт</title>
+
+  <!-- Content Security Policy (meta) — дополнительно к server headers.
+       Для полной безопасности добавьте эти заголовки на сервер/в CDN:
+       - Strict-Transport-Security
+       - X-Content-Type-Options: nosniff
+       - X-Frame-Options: DENY
+       - Referrer-Policy: no-referrer-when-downgrade (или stricter)
+       GitHub Pages не позволяет произвольно выставлять все заголовки, поэтому тестируй локально
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none';">
+
+  <meta name="description" content="Красивая и защищённая демо-страница для тестов ZAP и GitHub Pages">
+
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#9aa4b2; --accent:#6ee7b7; --accent-2:#60a5fa;
+      --glass: rgba(255,255,255,0.04);
+      --radius:16px; --maxw:1100px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,0.06), transparent),
+                  radial-gradient(1000px 500px at 90% 90%, rgba(110,231,183,0.04), transparent),
+                  var(--bg);
+      color:#e6eef6; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      padding:32px 16px;
+      display:flex; align-items:center; justify-content:center;
+      gap:24px;
+    }
+
+    .wrap{width:100%; max-width:var(--maxw)}
+
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{
+      width:54px;height:54px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+      border-radius:12px;display:grid;place-items:center;font-weight:700;color:#05233a
+    }
+    nav a{color:var(--muted);text-decoration:none;margin-left:18px}
+    nav a:hover{color:var(--accent)}
+
+    main{display:grid;grid-template-columns:1fr;gap:20px}
+    .hero{background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:28px;border-radius:var(--radius);display:flex;gap:20px;align-items:center}
+    .hero-left{flex:1}
+    .h1{font-size:28px;margin:0 0 8px}
+    .lead{margin:0;color:var(--muted)}
+
+    .card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .card{background:linear-gradient(180deg,var(--card),rgba(255,255,255,0.02));padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,0.03)}
+    .muted{color:var(--muted);font-size:14px}
+
+    .form-row{display:flex;gap:8px;margin-top:12px}
+    input[type=text], textarea{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit}
+    button{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    button:active{transform:translateY(1px)}
+
+    footer{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+
+    pre.sec{background:var(--glass);padding:10px;border-radius:8px;font-family:var(--mono);overflow:auto;color:var(--muted);}
+
+    @media (min-width:900px){main{grid-template-columns:1.2fr .8fr}}
+  </style>
+</head>
+<body>
+  <div class="wrap" role="main">
+    <header>
+      <div class="brand">
+        <div class="logo">AP</div>
+        <div>
+          <div style="font-weight:700">appostol</div>
+          <div class="muted" style="font-size:13px">Демо: красивый + безопасный</div>
+        </div>
+      </div>
+      <nav aria-label="Главное меню">
+        <a href="#features">Фичи</a>
+        <a href="#secure">Безопасность</a>
+        <a href="#contact">Контакт</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-left">
+          <h1 class="h1">Красивый, лёгкий и безопасный фронтенд</h1>
+          <p class="lead">Одностраничник для загрузки на GitHub Pages и тестирования с OWASP ZAP. Локально тестируй Active Scan — в проде будь аккуратен.</p>
+
+          <div style="margin-top:14px" class="card-grid">
+            <div class="card">
+              <h3 style="margin:0">Современный дизайн</h3>
+              <p class="muted">Адаптивная сетка, карточки и приятные градиенты — ничего лишнего.</p>
+            </div>
+            <div class="card">
+              <h3 style="margin:0">Безопасно по умолчанию</h3>
+              <p class="muted">CSP, минимальные внешние ресурсы, безопасная обработка форм (экранирование).</p>
+            </div>
+            <div class="card">
+              <h3 style="margin:0">Готово для ZAP</h3>
+              <p class="muted">Пассивное сканирование и краулер можно запускать прямо на этом сайте.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside style="width:360px;min-width:260px">
+          <div class="card">
+            <h4 style="margin:0 0 8px">Пример безопасной формы</h4>
+            <p class="muted">Сообщение обрабатывается в JS и выводится безопасно — никаких innerHTML без санитайза.</p>
+
+            <form id="contact-form" onsubmit="return false;" aria-labelledby="contact-label">
+              <label id="contact-label" class="muted">Оставь сообщение</label>
+              <div class="form-row">
+                <input id="name" type="text" placeholder="Имя" maxlength="50" required>
+              </div>
+              <div style="margin-top:8px">
+                <textarea id="message" rows="4" placeholder="Текст (без HTML)" maxlength="400" required></textarea>
+              </div>
+              <div class="form-row" style="margin-top:10px">
+                <button id="send">Показать локально</button>
+                <button id="clear" type="button">Очистить</button>
+              </div>
+
+              <div style="margin-top:10px">
+                <div id="result" class="muted" aria-live="polite"></div>
+              </div>
+            </form>
+
+            <div style="margin-top:12px">
+              <details>
+                <summary class="muted">Что делает форма?</summary>
+                <p class="muted">Ничего не отправляет на сервер — демонстрация безопасного рендеринга. Удобно для тестов ZAP без модификации данных.</p>
+              </details>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="secure">
+        <div class="card" style="margin-top:6px">
+          <h3 style="margin:0">Рекомендации по безопасности (кратко)</h3>
+          <ul class="muted" style="margin:10px 0 0">
+            <li>Добавь HSTS и X-Content-Type-Options на сервере (если есть такая возможность).</li>
+            <li>Минимизируй внешние подключения — шрифты и скрипты усложняют CSP.</li>
+            <li>Тестируй Active Scan на локальной копии сайта, а не сразу на проде.</li>
+            <li>Используй HTTPS, избегай inline-скриптов, и валидируй ввод на сервере (если есть бэкенд).</li>
+          </ul>
+
+          <div style="margin-top:12px">
+            <pre class="sec">Пример server headers (рекомендуется):
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: no-referrer-when-downgrade
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self';</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <div style="margin-top:12px" class="card-grid">
+          <div class="card">
+            <h4 style="margin:0">Лёгкий краулер</h4>
+            <p class="muted">Страницы и ссылки написаны просто — ZAP Spider/AJAX Spider их найдёт без фокусов.</p>
+          </div>
+          <div class="card">
+            <h4 style="margin:0">Минимум атакуемых поверхностей</h4>
+            <p class="muted">Нет внешних API-ключей, нет удалённых скриптов — удобно для изучения результатов ZAP.</p>
+          </div>
+          <div class="card">
+            <h4 style="margin:0">Accessibility</h4>
+            <p class="muted">Простая разметка и ARIA-теги для удобства тестирования автоматикой.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer id="contact" style="margin-top:18px">
+      <div class="muted">Загрузи этот файл как <code>index.html</code> в репозиторий и включи GitHub Pages — сайт будет доступен как username.github.io</div>
+      <div style="margin-top:8px" class="muted">Готов к доработке: можно добавить страницы, форму отправки с безопасным бэкендом или интеграцию с CI для автоматического тестирования.</div>
+    </footer>
+  </div>
+
+  <script>
+    'use strict';
+    // Безопасная функция экранирования для вывода в DOM
+    function escapeHtml(str){
+      if(!str) return '';
+      return String(str).replace(/[&<>"'`=\/]/g, function(s){
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;","/":"\/","`":"&#96;","=":"&#61;"})[s];
+      });
+    }
+
+    const form = document.getElementById('contact-form');
+    const nameInput = document.getElementById('name');
+    const messageInput = document.getElementById('message');
+    const result = document.getElementById('result');
+    const clearBtn = document.getElementById('clear');
+
+    document.getElementById('send').addEventListener('click', function(e){
+      e.preventDefault();
+      // Простая валидация
+      const name = nameInput.value.trim();
+      const msg = messageInput.value.trim();
+      if(!name || !msg){
+        result.textContent = 'Заполни оба поля.';
+        return;
+      }
+
+      // Никаких innerHTML! Только безопасный вывод
+      const out = `Привет, ${escapeHtml(name)}. Твоё сообщение: "${escapeHtml(msg)}"`;
+      result.textContent = out;
+
+      // Логируем для разработчика (в реальном проекте — отправка на сервер с CSRF и валидацией)
+      console.log('local-preview:', {name: name, message: msg});
+    });
+
+    clearBtn.addEventListener('click', function(){
+      nameInput.value = '';
+      messageInput.value = '';
+      result.textContent = '';
+    });
+
+    // Минимальный прогресс-бар / hint при загрузке — только чтобы страница жила
+    window.addEventListener('load', function(){
+      // no-op for now — placeholder for future enhancements
+    });
+  </script>
+</body>
+</html>
